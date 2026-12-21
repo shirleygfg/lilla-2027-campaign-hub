@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lilla 2027 Campaign Hub</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f3f5f7; --card:#fff; --line:#e6e8ec; --ink:#1f2933; --muted:#6b7280; --navy:#1b2440;
+    --green:#16c06e; --blue:#5b9cf0; --purple:#a35ae0; --orange:#f5a623; --red:#ef5a2a; --grey:#c2c7cf;
+    --pink-bg:#fde7f1; --pink:#c2185b; --slate-bg:#e3e8f4; --slate:#334a7a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);font-family:Inter,Arial,sans-serif;color:var(--ink);font-size:14px}
+  .wrap{max-width:1180px;margin:0 auto;padding:18px 16px 40px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:18px}
+  .head{position:relative;overflow:hidden;padding:22px 20px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .head:before{content:"";position:absolute;left:0;right:0;top:0;height:5px;
+    background:linear-gradient(90deg,var(--green) 0 20%,var(--blue) 20% 40%,var(--purple) 40% 60%,var(--orange) 60% 80%,var(--red) 80% 100%)}
+  h1{margin:0;font-size:22px;font-weight:700}
+  .sub{color:var(--muted);margin-top:6px}
+  .headright{display:flex;align-items:center;gap:10px;white-space:nowrap;font-size:12px;color:var(--muted)}
+  .stat{background:#e6f8ef;color:#0f8a4f;border-radius:999px;padding:5px 10px;font-weight:600}
+  .stat.loading{background:#fdf3dc;color:#9a6700}
+  .stat:before{content:"● "}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font:inherit;font-weight:600;cursor:pointer;color:var(--ink)}
+  .btn.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px}
+  .flabel{font-size:11px;letter-spacing:.08em;color:var(--muted);font-weight:600;margin:0 2px 0 6px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font:inherit;cursor:pointer}
+  .chip.on{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:600}
+  select,input,textarea{font:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#fff;color:var(--ink)}
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
+  .kpi{background:#fff;border:1px solid var(--line);border-left:4px solid;border-radius:10px;padding:14px 16px}
+  .kpi .l{font-size:12px;font-weight:600;color:#374151}
+  .kpi .n{font-size:30px;font-weight:700;margin:4px 0 2px}
+  .kpi .s{font-size:12px;color:var(--muted)}
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+  .tile{background:#fff;border:1px solid var(--line);border-top:4px solid;border-radius:10px;padding:14px;text-align:center;text-decoration:none;color:inherit;cursor:pointer}
+  .tile b{display:block;font-size:15px;margin-bottom:4px}
+  .tile span{font-size:12px;color:var(--muted)}
+  .sec-h{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 12px;border-bottom:3px solid}
+  .sec-h h2{margin:0;font-size:16px}
+  .sec-h .r{font-size:12px;color:var(--muted)}
+  table{width:100%;border-collapse:collapse}
+  th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:left;padding:10px 7px;border-bottom:1px solid var(--line)}
+  td{padding:9px 7px;border-bottom:1px solid #f0f1f4;vertical-align:middle;font-size:13px}
+  tr:last-child td{border-bottom:none}
+  .cname{font-weight:600}
+  .rlist{font-size:12px;line-height:1.45;color:#374151}
+  .cobj{font-size:12px;color:var(--muted);margin-top:2px}
+  .id{color:var(--muted);font-size:12px}
+  .tag{display:inline-block;border-radius:6px;padding:3px 8px;font-size:12px;font-weight:600;white-space:nowrap}
+  .tag.Consumer{background:var(--pink-bg);color:var(--pink)}
+  .tag.Corporate{background:var(--slate-bg);color:var(--slate)}
+  .pill{display:inline-block;border-radius:6px;padding:4px 9px;font-size:12px;font-weight:700;color:#fff}
+  .pill.live{background:var(--green)} .pill.upcoming{background:var(--blue)} .pill.pipeline{background:var(--purple)}
+  .pill.req{background:var(--orange)} .pill.new{background:var(--purple)} .pill.ended{background:var(--grey)}
+  .bar{height:7px;border-radius:9px;background:#eceef2;overflow:hidden;margin-top:5px;min-width:80px}
+  .bar i{display:block;height:100%;background:var(--green);border-radius:9px}
+  .small{font-size:12px;color:var(--muted)}
+  .soon{color:#e0453a;font-weight:700} .later{font-weight:700;color:#4b5563}
+  a{color:#1a73e8;text-decoration:none}
+  .empty{padding:18px 16px;color:var(--muted)}
+  /* timeline */
+  .tl{padding:6px 16px 16px;position:relative}
+  .tl-row{display:grid;grid-template-columns:200px 1fr;align-items:center;min-height:33px;border-bottom:1px solid #f2f3f6}
+  .tl-name{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px}
+  .tl-name small{display:block;font-weight:400;color:var(--muted);font-size:11px}
+  .tl-track{position:relative;height:33px}
+  .tl-bar{position:absolute;top:8px;height:17px;border-radius:5px;color:#fff;font-size:11px;font-weight:600;padding:1px 6px;white-space:nowrap;overflow:hidden}
+  .tl-months{display:grid;grid-template-columns:200px 1fr}
+  .tl-mrow{position:relative;height:28px}
+  .tl-m{position:absolute;top:6px;font-size:11px;color:#4b5563;border-left:1px solid var(--line);padding-left:5px;height:22px}
+  .tl-today{position:absolute;top:0;bottom:0;width:2px;background:#ef4444;opacity:.6;pointer-events:none}
+  /* mix */
+  .two{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}
+  .mix{padding:6px 16px 16px}
+  .mix h4{font-size:11px;letter-spacing:.06em;color:var(--muted);margin:12px 0 6px}
+  .mix table td,.mix table th{text-align:center;border:none;padding:4px}
+  .mix .cellv{border-radius:7px;padding:9px 0;font-weight:700;font-size:16px}
+  /* matrix */
+  .mtools{display:flex;gap:10px;align-items:center;padding:12px 16px;flex-wrap:wrap}
+  .mtools .legend{margin-left:auto;font-size:12px;color:var(--muted)}
+  .mwrap{overflow:auto;max-height:520px;margin:0 16px 16px;border:1px solid var(--line);border-radius:8px}
+  .mx th{position:sticky;top:0;background:#fff;z-index:1;text-align:center;font-size:11px;text-transform:none;letter-spacing:0;color:#374151}
+  .mx th.cid{background:var(--navy);color:#fff;font-size:13px}
+  .mx td{text-align:center;padding:9px 6px}
+  .mx td.rn{text-align:left;font-weight:600}
+  .mx tr.in td.rn,.mx tr.in td.rg,.mx tr.in td.jn{background:#eefbf4}
+  .dot{display:inline-block;width:13px;height:13px;border-radius:50%;background:var(--green)}
+  .dot.req{background:#fff;border:2px solid var(--orange)}
+  .mx td.on{background:#eefbf4}
+  .na{color:#d5d8de}
+  /* sales */
+  .sales td.num,.sales th.num{text-align:right;white-space:nowrap}
+  .sbar{height:9px;border-radius:9px;background:#eceef2;overflow:hidden;min-width:120px}
+  .sbar i{display:block;height:100%;border-radius:9px}
+  .how{padding:14px 16px;color:#4b5563;font-size:13px}
+  .how ol{margin:6px 0 0 18px;padding:0}
+  .foot{text-align:center;color:var(--muted);font-size:12px}
+  /* modal */
+  .modal-bg{position:fixed;inset:0;background:rgba(17,24,39,.45);display:none;align-items:center;justify-content:center;z-index:20}
+  .modal{background:#fff;border-radius:12px;padding:20px;width:min(520px,92vw)}
+  .modal h3{margin:0 0 12px}
+  .modal label{display:block;font-size:12px;font-weight:600;color:#374151;margin:10px 0 4px}
+  .modal input,.modal select,.modal textarea{width:100%}
+  .modal .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+  .err{color:#c62828;font-size:13px;margin-top:8px}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:30}
+  @media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.tiles{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.tl-row,.tl-months{grid-template-columns:120px 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card head">
+    <div><h1 id="title">Lilla 2027 Campaign Hub</h1><div class="sub" id="subtitle">Every live, upcoming and proposed campaign across Lilla resorts, in one place</div></div>
+    <div class="headright"><span class="stat loading" id="status">Loading</span><span>As of <b id="asof">…</b></span><button class="btn" onclick="load()">Refresh</button></div>
+  </div>
+
+  <div class="filters">
+    <span class="flabel">AUDIENCE</span><span id="f-aud"></span>
+    <span class="flabel">TYPE</span><span id="f-type"></span>
+    <span class="flabel">RESORT</span><select id="f-resort" onchange="F.resort=this.value;render()"></select>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+  <div class="tiles" id="tiles"></div>
+
+  <div class="card"><div class="sec-h" style="border-color:var(--navy)"><h2>Campaign timeline</h2><span class="r">Live, upcoming and in the pipeline. The red line is today.</span></div><div class="tl" id="timeline"></div></div>
+
+  <div class="card"><div class="sec-h" style="border-color:var(--green)"><h2>2027 sales vs target</h2><span class="r" id="sales-r"></span></div><div id="sales"></div></div>
+
+  <div class="card"><div class="sec-h" style="border-color:var(--green)"><h2>Live now</h2><span class="r" id="live-r"></span></div><div id="live"></div></div>
+  <div class="card"><div class="sec-h" style="border-color:var(--blue)"><h2>Upcoming</h2><span class="r" id="up-r"></span></div><div id="upcoming"></div></div>
+  <div class="card"><div class="sec-h" style="border-color:var(--purple)"><h2>In the pipeline</h2><span class="r" id="pipe-r"></span></div><div id="pipeline"></div></div>
+
+  <div class="two">
+    <div class="card"><div class="sec-h" style="border-color:var(--orange)"><h2>Resort requests waiting for approval</h2><span class="r" id="req-r"></span></div><div id="requests"></div></div>
+    <div class="card"><div class="sec-h" style="border-color:var(--orange)"><h2>Campaign mix</h2></div><div class="mix" id="mix"></div></div>
+  </div>
+
+  <div class="card"><div class="sec-h" style="border-color:var(--purple)"><h2>Proposals to review</h2><span class="r" id="prop-r"></span></div><div id="proposals"></div></div>
+
+  <div class="card"><div class="sec-h" style="border-color:var(--green)"><h2>Which resorts are in which campaigns</h2><span class="r" id="mx-r"></span></div>
+    <div class="mtools">
+      <input id="mx-q" placeholder="Search a resort" oninput="renderMatrix()">
+      <select id="mx-region" onchange="renderMatrix()"></select>
+      <label class="small"><input type="checkbox" id="mx-only" onchange="renderMatrix()"> Only resorts taking part or waiting</label>
+      <span class="legend"><span class="dot"></span> Taking part &nbsp; <span class="dot req"></span> Requested, waiting for HQ</span>
+    </div>
+    <div class="mwrap" id="matrix"></div>
+  </div>
+
+  <div class="card how"><b>How it works</b>
+    <ol>
+      <li>HQ Marketing adds every campaign to the Campaigns tab of the hub sheet, tagged by audience, type and resorts. This page reads it automatically.</li>
+      <li>Set Status to Approved to move a campaign out of the pipeline; it shows as Upcoming or Live by its dates.</li>
+      <li>Resorts use Join a campaign to request a spot. HQ sets the request to Approved in the Requests tab and the dot turns green here.</li>
+      <li>Anyone can pitch an idea with Propose a campaign. HQ reviews it in the Proposals tab.</li>
+      <li>Enter monthly actual sales per resort in the Sales tab to update sales vs target.</li>
+    </ol>
+  </div>
+  <div class="foot" id="foot"></div>
+</div>
+
+<div class="modal-bg" id="modal-bg"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script>
+/* GitHub Pages bridge: same calls as google.script.run, sent to the Apps Script API */
+var google = { script: {} };
+Object.defineProperty(google.script, 'run', { get: function(){
+  var ok = function(){}, fail = function(){};
+  function call(method, body){
+    var url = window.LILLA_API + (method === 'GET' ? '?api=data&t=' + Date.now() : '');
+    var opt = method === 'GET' ? {} : { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) };
+    fetch(url, opt).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(j){ if (!j.ok) throw new Error(j.error || 'Request failed'); ok(method === 'GET' ? j.data : j.result); })
+      .catch(function(e){ fail(e); });
+  }
+  var r = {
+    withSuccessHandler: function(h){ ok = h; return r; },
+    withFailureHandler: function(h){ fail = h; return r; },
+    getData: function(){ call('GET'); },
+    submitJoin: function(f){ call('POST', { action: 'join', form: f }); },
+    submitProposal: function(f){ call('POST', { action: 'propose', form: f }); }
+  };
+  return r;
+}});
+</script>
+<script>
+var D = null;
+var F = { aud: 'All', type: 'All', resort: 'All' };
+var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var MS = 86400000;
+
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function pd(s){ if(!s) return null; if (s instanceof Date) return s; var m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? new Date(+m[1], +m[2]-1, +m[3]) : null; }
+function fd(d){ return d ? d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear() : ''; }
+function num(x){ var n = parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g,'')); return isNaN(n) ? 0 : n; }
+function rm(n){ if (n >= 1e6) return 'RM' + (n/1e6).toFixed(n >= 1e7 ? 1 : 2).replace(/\.?0+$/,'') + 'M'; if (n >= 1e3) return 'RM' + Math.round(n/1e3) + 'k'; return 'RM' + Math.round(n); }
+function rng(a,b){ if (a.getTime() === b.getTime()) return fd(a); if (a.getFullYear() === b.getFullYear()) return a.getDate() + ' ' + MONTHS[a.getMonth()] + ' – ' + fd(b); return fd(a) + ' – ' + fd(b); }
+function days(a,b){ return Math.round((b - a) / MS); }
+
+function load(){
+  var st = document.getElementById('status'); st.className = 'stat loading'; st.textContent = 'Refreshing';
+  google.script.run.withSuccessHandler(function(d){ D = d; prep(); render(); st.className = 'stat'; st.textContent = 'Live from hub sheet'; })
+    .withFailureHandler(function(e){ st.className = 'stat loading'; st.textContent = 'Could not load: ' + e.message; })
+    .getData();
+}
+
+function activeResorts(){ return (D.resorts || []).filter(function(r){ return String(r.Active || 'Yes').toLowerCase() !== 'no'; }).map(function(r){ return r.Resort; }); }
+function resortsOf(c){ var s = String(c.Resorts || '').trim(); if (!s || /^all/i.test(s)) return activeResorts(); return s.split(',').map(function(x){ return x.trim(); }).filter(Boolean); }
+
+function prep(){
+  D.todayD = pd(D.today);
+  D.campaigns.forEach(function(c){
+    c._s = pd(c.Start); c._e = pd(c.End) || c._s;
+    var st = String(c.Status || '').trim().toLowerCase();
+    if (st === 'cancelled') c._state = 'cancelled';
+    else if (st === 'approved') c._state = D.todayD < c._s ? 'upcoming' : (D.todayD > c._e ? 'ended' : 'live');
+    else c._state = 'pipeline';
+    c._resorts = resortsOf(c);
+    c._all = /^all/i.test(String(c.Resorts || '').trim());
+    var reqs = (D.requests || []).filter(function(r){ return r['Campaign ID'] === c.ID; });
+    c._in = uniq(reqs.filter(function(r){ return r.Status === 'Approved'; }).map(function(r){ return r.Resort; }));
+    c._req = uniq(reqs.filter(function(r){ return r.Status === 'Requested'; }).map(function(r){ return r.Resort; }));
+  });
+}
+function uniq(a){ return a.filter(function(x,i){ return a.indexOf(x) === i; }); }
+
+function pass(c){
+  if (F.aud !== 'All' && c.Audience !== F.aud) return false;
+  if (F.type !== 'All' && c.Type !== F.type) return false;
+  if (F.resort !== 'All' && c._resorts.indexOf(F.resort) < 0) return false;
+  return true;
+}
+function list(state){ return D.campaigns.filter(function(c){ return c._state === state && pass(c); }).sort(function(a,b){ return a._s - b._s; }); }
+
+function chips(id, key, opts){
+  document.getElementById(id).innerHTML = opts.map(function(o){
+    return '<button class="chip' + (F[key] === o ? ' on' : '') + '" onclick="F.' + key + '=\'' + o + '\';render()">' + o + '</button>';
+  }).join(' ');
+}
+
+function render(){
+  if (!D) return;
+  var s = D.settings || {};
+  document.getElementById('title').textContent = s['Dashboard title'] || 'Lilla 2027 Campaign Hub';
+  document.getElementById('subtitle').textContent = s['Subtitle'] || '';
+  document.getElementById('asof').textContent = fd(D.todayD);
+  document.getElementById('foot').textContent = 'Data refreshed ' + D.refreshedAt + '. Updates every 5 minutes.';
+  chips('f-aud', 'aud', ['All','Corporate','Consumer']);
+  chips('f-type', 'type', ['All','On-ground event','Campaign','Promotion']);
+  var rs = document.getElementById('f-resort');
+  rs.innerHTML = ['All'].concat(activeResorts()).map(function(r){ return '<option' + (F.resort === r ? ' selected' : '') + ' value="' + esc(r) + '">' + (r === 'All' ? 'All resorts' : esc(r)) + '</option>'; }).join('');
+  renderKpis(); renderTiles(); renderTimeline(); renderSales();
+  renderTable('live', list('live'), 'progress'); renderTable('upcoming', list('upcoming'), 'starts'); renderTable('pipeline', list('pipeline'), 'starts');
+  document.getElementById('live-r').textContent = list('live').length + ' campaigns';
+  document.getElementById('up-r').textContent = list('upcoming').length + ' campaigns';
+  document.getElementById('pipe-r').textContent = list('pipeline').length + ' campaigns';
+  renderRequests(); renderMix(); renderProposals(); renderMatrixTools(); renderMatrix();
+}
+
+function renderKpis(){
+  var live = list('live'), up = list('upcoming'), pipe = list('pipeline');
+  var running = live.concat(up);
+  var taking = uniq([].concat.apply([], running.map(function(c){ return c._in; })));
+  var reqWaiting = (D.requests || []).filter(function(r){ return r.Status === 'Requested'; }).length;
+  var propWaiting = (D.proposals || []).filter(function(p){ return p.Status === 'New' || p.Status === 'In review'; }).length;
+  var k = [
+    ['Live now', live.length, 'running today', 'var(--green)'],
+    ['Upcoming', up.length, 'approved, not started', 'var(--blue)'],
+    ['In the pipeline', pipe.length, 'proposed or in review', 'var(--purple)'],
+    ['Resorts taking part', taking.length, 'of ' + activeResorts().length + ', in live and upcoming', 'var(--orange)'],
+    ['Waiting for HQ', reqWaiting + propWaiting, reqWaiting + ' resort requests, ' + propWaiting + ' proposals', 'var(--red)']
+  ];
+  document.getElementById('kpis').innerHTML = k.map(function(x){
+    return '<div class="kpi" style="border-left-color:' + x[3] + '"><div class="l">' + x[0] + '</div><div class="n" style="color:' + x[3] + '">' + x[1] + '</div><div class="s">' + x[2] + '</div></div>';
+  }).join('');
+}
+
+function renderTiles(){
+  var s = D.settings || {};
+  var t = [
+    ['Join a campaign ↗', 'Request a spot for your resort', 'var(--green)', 'onclick="openJoin()"', ''],
+    ['Propose a campaign ↗', 'Pitch a new campaign idea', 'var(--purple)', 'onclick="openPropose()"', ''],
+    ['Brand assets ↗', 'Logos and brand guidelines', 'var(--blue)', '', s['Brand assets URL'] || ''],
+    ['Hub sheet ↗', 'For HQ: edit campaigns, approvals and sales', 'var(--navy)', '', D.sheetUrl]
+  ];
+  document.getElementById('tiles').innerHTML = t.map(function(x){
+    var color = x[2] === 'var(--navy)' ? 'var(--ink)' : x[2];
+    var inner = '<b style="color:' + color + '">' + x[0] + '</b><span>' + x[1] + '</span>';
+    if (x[4]) return '<a class="tile" style="border-top-color:' + x[2] + '" href="' + esc(x[4]) + '" target="_blank">' + inner + '</a>';
+    return '<div class="tile" style="border-top-color:' + x[2] + '" ' + x[3] + '>' + inner + '</div>';
+  }).join('');
+}
+
+function renderTimeline(){
+  var s = D.settings || {};
+  var rows = list('live').concat(list('upcoming'), list('pipeline'));
+  var el = document.getElementById('timeline');
+  if (!rows.length) { el.innerHTML = '<div class="empty">No campaigns match these filters.</div>'; return; }
+  var t0 = pd(s['Timeline start']) || new Date(Math.min.apply(null, rows.map(function(c){ return c._s; })));
+  var t1 = pd(s['Timeline end']) || new Date(Math.max.apply(null, rows.map(function(c){ return c._e; })));
+  t0 = new Date(t0.getFullYear(), t0.getMonth(), 1); t1 = new Date(t1.getFullYear(), t1.getMonth() + 1, 1);
+  var span = t1 - t0;
+  function pos(d){ return Math.max(0, Math.min(100, (d - t0) / span * 100)); }
+  var months = ''; var m = new Date(t0);
+  while (m < t1) { months += '<div class="tl-m" style="left:' + pos(m) + '%">' + MONTHS[m.getMonth()] + ' ' + String(m.getFullYear()).slice(2) + '</div>'; m = new Date(m.getFullYear(), m.getMonth() + 1, 1); }
+  var today = pos(D.todayD);
+  var color = { live: 'var(--green)', upcoming: 'var(--blue)', pipeline: 'var(--purple)' };
+  var label = { live: 'Live', upcoming: 'Upcoming', pipeline: 'Proposed' };
+  var html = '<div class="tl-months"><div></div><div class="tl-mrow">' + months + '</div></div>';
+  rows.forEach(function(c){
+    var a = pos(c._s), b = pos(new Date(c._e.getTime() + MS));
+    var w = Math.max(b - a, 0.8);
+    var txt = w > 9 ? fd(c._s) : (w > 3 ? c._s.getDate() + ' ' + MONTHS[c._s.getMonth()] : '');
+    html += '<div class="tl-row"><div class="tl-name" title="' + esc(c.Campaign) + '">' + esc(c.Campaign) + '<small>' + esc(c.ID) + ' · ' + label[c._state] + '</small></div>' +
+      '<div class="tl-track"><div class="tl-bar" title="' + esc(c.Campaign + ': ' + fd(c._s) + ' to ' + fd(c._e)) + '" style="left:' + a + '%;width:' + w + '%;background:' + color[c._state] + '">' + txt + '</div>' +
+      '<div class="tl-today" style="left:' + today + '%"></div></div></div>';
+  });
+  el.innerHTML = html;
+}
+
+function resortsCell(c){
+  if (c._all) return 'All Lilla resorts';
+  return '<span class="rlist">' + esc(c._resorts.join(', ')) + '</span>';
+}
+function outletsCell(c){
+  var n = c._resorts.length, k = c._in.length, pct = n ? Math.round(k / n * 100) : 0;
+  return '<b>' + k + '</b> <span class="small">of ' + n + (n === 1 ? ' resort · ' : ' resorts · ') + pct + '%</span><div class="bar"><i style="width:' + pct + '%"></i></div>';
+}
+function folderCell(c){
+  var u = String(c['Collateral folder'] || '').trim();
+  return /^https?:/i.test(u) ? '<a href="' + esc(u) + '" target="_blank" style="white-space:nowrap">Open ↗</a>' : '<span class="small">Not yet</span>';
+}
+function renderTable(id, rows, mode){
+  var el = document.getElementById(id);
+  if (!rows.length) { el.innerHTML = '<div class="empty">Nothing here for these filters.</div>'; return; }
+  var last = mode === 'progress' ? 'Progress' : 'Starts in';
+  var h = '<table><tr><th>ID</th><th>Campaign</th><th>Resorts</th><th>Audience · Type</th><th>Dates</th><th>Status</th><th>Resorts in</th><th>Collaterals</th><th>' + last + '</th></tr>';
+  rows.forEach(function(c){
+    var pill = c._state === 'live' ? '<span class="pill live">Live</span>' : c._state === 'upcoming' ? '<span class="pill upcoming">Upcoming</span>' : '<span class="pill pipeline">' + esc(c.Status || 'Proposed') + '</span>';
+    var lastCell;
+    if (mode === 'progress') {
+      var tot = days(c._s, c._e) + 1, done = days(c._s, D.todayD) + 1, pct = Math.max(0, Math.min(100, Math.round(done / tot * 100)));
+      lastCell = '<span class="small">' + pct + '% through · ' + Math.max(0, days(D.todayD, c._e)) + ' days left</span><div class="bar"><i style="width:' + pct + '%"></i></div>';
+    } else {
+      var d = days(D.todayD, c._s);
+      lastCell = d <= 0 ? '<span class="soon">Overdue</span>' : '<span class="' + (d <= 14 ? 'soon' : 'later') + '">' + d + ' days</span>';
+    }
+    var dates = rng(c._s, c._e);
+    h += '<tr><td class="id">' + esc(c.ID) + '</td><td style="min-width:190px"><div class="cname">' + esc(c.Campaign) + '</div><div class="cobj">' + esc(c.Objective) + '</div></td>' +
+      '<td style="min-width:120px;max-width:160px">' + resortsCell(c) + '</td><td><span class="tag ' + esc(c.Audience) + '">' + esc(c.Audience) + ' · ' + esc(c.Type) + '</span></td>' +
+      '<td style="white-space:nowrap">' + dates + '</td><td>' + pill + '</td><td style="min-width:105px">' + outletsCell(c) + '</td><td>' + folderCell(c) + '</td><td style="min-width:105px">' + lastCell + '</td></tr>';
+  });
+  el.innerHTML = '<div style="overflow-x:auto">' + h + '</table></div>';
+}
+
+function campaignById(id){ return D.campaigns.filter(function(c){ return c.ID === id; })[0]; }
+
+function renderRequests(){
+  var rows = (D.requests || []).filter(function(r){ return r.Status === 'Requested'; });
+  document.getElementById('req-r').textContent = rows.length + ' waiting';
+  var el = document.getElementById('requests');
+  if (!rows.length) { el.innerHTML = '<div class="empty">No requests waiting.</div>'; return; }
+  el.innerHTML = '<table><tr><th>Campaign</th><th>Resort</th><th>Requested by</th><th>Date</th><th>Status</th></tr>' + rows.map(function(r){
+    var c = campaignById(r['Campaign ID']);
+    return '<tr><td><div class="id">' + esc(r['Campaign ID']) + '</div><div class="cname">' + esc(c ? c.Campaign : '') + '</div></td><td>' + esc(r.Resort) + '</td><td>' + esc(r['Requested by']) + '</td><td style="white-space:nowrap">' + fd(pd(r.Date)) + '</td><td><span class="pill req">Requested</span></td></tr>';
+  }).join('') + '</table>';
+}
+
+function renderMix(){
+  var types = ['On-ground event','Campaign','Promotion'], auds = ['Corporate','Consumer'];
+  function grid(states, rgb){
+    var cs = D.campaigns.filter(function(c){ return states.indexOf(c._state) >= 0 && (F.resort === 'All' || c._resorts.indexOf(F.resort) >= 0); });
+    var max = 1; var counts = {};
+    auds.forEach(function(a){ types.forEach(function(t){ var n = cs.filter(function(c){ return c.Audience === a && c.Type === t; }).length; counts[a + t] = n; max = Math.max(max, n); }); });
+    var h = '<table><tr><th></th>' + types.map(function(t){ return '<th>' + t + '</th>'; }).join('') + '</tr>';
+    auds.forEach(function(a){
+      h += '<tr><td><span class="tag ' + a + '">' + a + '</span></td>' + types.map(function(t){
+        var n = counts[a + t];
+        var bg = n ? 'rgba(' + rgb + ',' + (0.3 + 0.7 * n / max).toFixed(2) + ')' : '#f1f2f4';
+        return '<td><div class="cellv" style="background:' + bg + ';color:' + (n ? '#fff' : '#9aa1ab') + '">' + n + '</div></td>';
+      }).join('') + '</tr>';
+    });
+    return h + '</table>';
+  }
+  document.getElementById('mix').innerHTML = '<h4>LIVE AND UPCOMING</h4>' + grid(['live','upcoming'], '91,156,240') + '<h4>IN THE PIPELINE</h4>' + grid(['pipeline'], '163,90,224');
+}
+
+function renderProposals(){
+  var rows = (D.proposals || []).filter(function(p){ return p.Status === 'New' || p.Status === 'In review'; });
+  document.getElementById('prop-r').textContent = rows.length + ' to review';
+  var el = document.getElementById('proposals');
+  if (!rows.length) { el.innerHTML = '<div class="empty">No proposals waiting. Use Propose a campaign to add one.</div>'; return; }
+  el.innerHTML = '<table><tr><th>ID</th><th>Idea</th><th>From</th><th>Audience · Type</th><th>Proposed dates</th><th>Submitted</th><th>Status</th></tr>' + rows.map(function(p){
+    return '<tr><td class="id">' + esc(p.ID) + '</td><td class="cname">' + esc(p.Idea) + '</td><td>' + esc(p['From resort']) + '<div class="small">' + esc(p['Submitted by']) + '</div></td>' +
+      '<td><span class="tag ' + esc(p.Audience) + '">' + esc(p.Audience) + ' · ' + esc(p.Type) + '</span></td><td>' + esc(p['Proposed dates']) + '</td><td style="white-space:nowrap">' + fd(pd(p.Submitted)) + '</td><td><span class="pill new">' + esc(p.Status) + '</span></td></tr>';
+  }).join('') + '</table>';
+}
+
+function renderMatrixTools(){
+  var sel = document.getElementById('mx-region'), cur = sel.value || 'All';
+  var regions = uniq((D.resorts || []).map(function(r){ return r.Region; }).filter(Boolean));
+  sel.innerHTML = ['All'].concat(regions).map(function(r){ return '<option value="' + esc(r) + '"' + (r === cur ? ' selected' : '') + '>' + (r === 'All' ? 'All regions' : esc(r)) + '</option>'; }).join('');
+}
+function renderMatrix(){
+  if (!D) return;
+  var cols = list('live').concat(list('upcoming'));
+  var q = document.getElementById('mx-q').value.trim().toLowerCase();
+  var region = document.getElementById('mx-region').value || 'All';
+  var only = document.getElementById('mx-only').checked;
+  var resorts = (D.resorts || []).filter(function(r){ return String(r.Active || 'Yes').toLowerCase() !== 'no'; });
+  var rows = resorts.map(function(r){
+    var joined = cols.filter(function(c){ return c._in.indexOf(r.Resort) >= 0; }).length;
+    var waiting = cols.filter(function(c){ return c._req.indexOf(r.Resort) >= 0; }).length;
+    return { r: r, joined: joined, waiting: waiting };
+  }).filter(function(x){
+    if (q && (x.r.Resort + ' ' + x.r['Full name'] + ' ' + x.r.Location).toLowerCase().indexOf(q) < 0) return false;
+    if (region !== 'All' && x.r.Region !== region) return false;
+    if (only && !x.joined && !x.waiting) return false;
+    return true;
+  }).sort(function(a,b){ return b.joined - a.joined || b.waiting - a.waiting; });
+  document.getElementById('mx-r').textContent = rows.length + ' of ' + resorts.length + ' resorts shown · ' + cols.length + ' running campaigns';
+  var el = document.getElementById('matrix');
+  if (!cols.length) { el.innerHTML = '<div class="empty">No live or upcoming campaigns for these filters.</div>'; return; }
+  var h = '<table class="mx"><tr><th style="text-align:left">Resort</th><th style="text-align:left">Region</th><th>Joined</th>' + cols.map(function(c){ return '<th class="cid" title="' + esc(c.Campaign) + '">' + esc(c.ID) + '</th>'; }).join('') + '</tr>';
+  h += '<tr><th></th><th></th><th></th>' + cols.map(function(c){
+    return '<th style="min-width:110px;font-weight:500">' + esc(c.Campaign) + '<div style="color:#0f8a4f;margin:3px 0">' + c._in.length + ' of ' + c._resorts.length + '</div><span class="tag ' + esc(c.Audience) + '">' + esc(c.Audience) + '</span></th>';
+  }).join('') + '</tr>';
+  rows.forEach(function(x){
+    h += '<tr class="' + (x.joined ? 'in' : '') + '"><td class="rn">' + esc(x.r.Resort) + '<div class="small" style="font-weight:400">' + esc(x.r.Location) + '</div></td><td class="rg small">' + esc(x.r.Region) + '</td><td class="jn"><b style="color:' + (x.joined ? '#1a73e8' : '#b0b5bd') + '">' + x.joined + '</b></td>' +
+      cols.map(function(c){
+        if (c._in.indexOf(x.r.Resort) >= 0) return '<td class="on"><span class="dot"></span></td>';
+        if (c._req.indexOf(x.r.Resort) >= 0) return '<td><span class="dot req"></span></td>';
+        if (c._resorts.indexOf(x.r.Resort) < 0) return '<td class="na">–</td>';
+        return '<td></td>';
+      }).join('') + '</tr>';
+  });
+  el.innerHTML = h + '</table>';
+}
+
+function renderSales(){
+  var s = D.settings || {};
+  var year = parseInt(s['Sales year'], 10) || 2027;
+  var t = D.todayD, idx;
+  if (t.getFullYear() < year) idx = -1; else if (t.getFullYear() > year) idx = 11; else idx = t.getMonth();
+  var rows = (D.sales || []).filter(function(r){ return r.Resort && String(r.Resort).toLowerCase() !== 'total' && (F.resort === 'All' || r.Resort === F.resort); });
+  var tot = { annual: 0, ytdT: 0, ytdA: 0, fyA: 0 };
+  var data = rows.map(function(r){
+    var o = { name: r.Resort, annual: num(r['Annual target']), ytdT: 0, ytdA: 0, fyA: 0 };
+    MONTHS.forEach(function(m, i){ var a = num(r['A ' + m]); o.fyA += a; if (i <= idx) { o.ytdT += num(r['T ' + m]); o.ytdA += a; } });
+    tot.annual += o.annual; tot.ytdT += o.ytdT; tot.ytdA += o.ytdA; tot.fyA += o.fyA;
+    return o;
+  }).sort(function(a,b){ return b.annual - a.annual; });
+  var period = idx < 0 ? 'Tracking starts Jan ' + year : 'Year to date: Jan–' + MONTHS[idx] + ' ' + year;
+  document.getElementById('sales-r').textContent = period + ' · targets and actuals from the Sales tab';
+  function row(o, bold){
+    var pct = o.ytdT ? Math.round(o.ytdA / o.ytdT * 100) : 0;
+    var fy = o.annual ? Math.round(o.fyA / o.annual * 100) : 0;
+    var col = pct >= 100 ? 'var(--green)' : pct >= 85 ? 'var(--orange)' : 'var(--red)';
+    var ytdCell = idx < 0 ? '<span class="small">From Jan</span>' : '<b style="color:' + col + '">' + pct + '%</b>';
+    return '<tr' + (bold ? ' style="background:#f7f8fa;font-weight:700"' : '') + '><td>' + esc(o.name) + '</td><td class="num">' + rm(o.annual) + '</td><td class="num">' + rm(o.ytdT) + '</td><td class="num">' + rm(o.ytdA) + '</td><td class="num">' + ytdCell + '</td>' +
+      '<td><div class="sbar"><i style="width:' + Math.min(100, fy) + '%;background:var(--green)"></i></div><span class="small">' + rm(o.fyA) + ' of ' + rm(o.annual) + ' · ' + fy + '%</span></td></tr>';
+  }
+  var h = '<table class="sales"><tr><th>Resort</th><th class="num">2027 target</th><th class="num">Target to date</th><th class="num">Actual to date</th><th class="num">Achieved</th><th>Full-year progress</th></tr>';
+  h += data.map(function(o){ return row(o); }).join('');
+  if (data.length > 1) h += row({ name: 'All resorts', annual: tot.annual, ytdT: tot.ytdT, ytdA: tot.ytdA, fyA: tot.fyA }, true);
+  document.getElementById('sales').innerHTML = h + '</table>';
+}
+
+/* forms */
+function modal(html){ document.getElementById('modal').innerHTML = html; document.getElementById('modal-bg').style.display = 'flex'; }
+function closeModal(){ document.getElementById('modal-bg').style.display = 'none'; }
+function toast(t){ var e = document.getElementById('toast'); e.textContent = t; e.style.display = 'block'; setTimeout(function(){ e.style.display = 'none'; }, 3500); }
+function opts(a, sel){ return a.map(function(x){ var v = Array.isArray(x) ? x[0] : x, l = Array.isArray(x) ? x[1] : x; return '<option value="' + esc(v) + '"' + (v === sel ? ' selected' : '') + '>' + esc(l) + '</option>'; }).join(''); }
+
+function openJoin(){
+  var cs = D.campaigns.filter(function(c){ return c._state === 'live' || c._state === 'upcoming'; }).sort(function(a,b){ return a._s - b._s; });
+  if (!cs.length) { toast('No approved campaigns to join yet.'); return; }
+  modal('<h3>Join a campaign</h3><label>Campaign</label><select id="j-c" onchange="joinResorts()">' + opts(cs.map(function(c){ return [c.ID, c.ID + ' · ' + c.Campaign]; })) + '</select>' +
+    '<label>Your resort</label><select id="j-r"></select><label>Your name</label><input id="j-n" maxlength="80"><label>Note for HQ (optional)</label><input id="j-note" maxlength="300">' +
+    '<div class="err" id="j-err"></div><div class="acts"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" id="j-go" onclick="sendJoin()">Send request</button></div>');
+  joinResorts();
+}
+function joinResorts(){
+  var c = campaignById(document.getElementById('j-c').value);
+  var free = c._resorts.filter(function(r){ return c._in.indexOf(r) < 0 && c._req.indexOf(r) < 0; });
+  document.getElementById('j-r').innerHTML = free.length ? opts(free) : '<option value="">All eligible resorts have joined</option>';
+}
+function sendJoin(){
+  var f = { campaignId: document.getElementById('j-c').value, resort: document.getElementById('j-r').value, name: document.getElementById('j-n').value, note: document.getElementById('j-note').value };
+  if (!f.resort || !f.name.trim()) { document.getElementById('j-err').textContent = 'Pick your resort and enter your name.'; return; }
+  document.getElementById('j-go').disabled = true;
+  google.script.run.withSuccessHandler(function(){ closeModal(); toast('Request sent. HQ will approve it in the hub sheet.'); load(); })
+    .withFailureHandler(function(e){ document.getElementById('j-err').textContent = e.message; document.getElementById('j-go').disabled = false; })
+    .submitJoin(f);
+}
+function openPropose(){
+  modal('<h3>Propose a campaign</h3><label>Idea</label><input id="p-i" maxlength="200" placeholder="e.g. Durian season stay with farm visit">' +
+    '<label>From resort</label><select id="p-r">' + opts(['HQ'].concat(activeResorts())) + '</select><label>Your name</label><input id="p-n" maxlength="80">' +
+    '<label>Audience</label><select id="p-a">' + opts(['Consumer','Corporate']) + '</select><label>Type</label><select id="p-t">' + opts(['Campaign','Promotion','On-ground event']) + '</select>' +
+    '<label>Proposed dates</label><input id="p-d" maxlength="60" placeholder="e.g. June 2027"><label>Notes (optional)</label><textarea id="p-x" rows="3" maxlength="500"></textarea>' +
+    '<div class="err" id="p-err"></div><div class="acts"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" id="p-go" onclick="sendPropose()">Submit idea</button></div>');
+}
+function sendPropose(){
+  var f = { idea: document.getElementById('p-i').value, resort: document.getElementById('p-r').value, name: document.getElementById('p-n').value,
+    audience: document.getElementById('p-a').value, type: document.getElementById('p-t').value, dates: document.getElementById('p-d').value, notes: document.getElementById('p-x').value };
+  if (!f.idea.trim() || !f.name.trim()) { document.getElementById('p-err').textContent = 'Enter the idea and your name.'; return; }
+  document.getElementById('p-go').disabled = true;
+  google.script.run.withSuccessHandler(function(id){ closeModal(); toast('Idea ' + id + ' submitted for HQ review.'); load(); })
+    .withFailureHandler(function(e){ document.getElementById('p-err').textContent = e.message; document.getElementById('p-go').disabled = false; })
+    .submitProposal(f);
+}
+document.getElementById('modal-bg').addEventListener('click', function(e){ if (e.target.id === 'modal-bg') closeModal(); });
+
+load();
+setInterval(load, 5 * 60 * 1000);
+</script>
+</body>
+</html>
